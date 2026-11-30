@@ -38,6 +38,21 @@ async function addToCart(req, res) {
     const currentQuantity = itemIndex !== -1 ? cart.items[itemIndex].quantity : 0;//
     const totalRequested = currentQuantity + quantity;
 
+    console.log({
+  currentQuantity,
+  quantity,
+  totalRequested,
+  productQuantity: product.quantity,
+  productId
+});
+console.log("productId:", productId);
+console.log("currentQuantity:", currentQuantity);
+console.log("quantity:", quantity);
+console.log("totalRequested:", totalRequested);
+console.log("product.quantity:", product.quantity);
+console.log("PRODUCT:", product);
+console.log("REQ BODY:", req.body);
+
     // שלב 3: בדיקת מלאי
     if (totalRequested > product.quantity) {
       return res.status(400).json({

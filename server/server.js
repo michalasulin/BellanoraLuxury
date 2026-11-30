@@ -3,6 +3,7 @@ const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const path = require('path');
 require('dotenv').config();
+console.log('SECRET_KEY =', process.env.SECRET_KEY);
 const { authenticateToken } = require('./middlewares/auth');
 
 const app = express();

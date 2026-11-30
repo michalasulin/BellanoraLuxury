@@ -9,9 +9,9 @@ router.get('/me', authenticateToken, controllerUser.getUserFromToken);
 
 // קריאות לכולם
 router.get('/', controllerUser.getAll);
-router.get('/:id', controllerUser.getById);
 router.get('/email/:email', controllerUser.getByEmail);
 router.get('/tz/:tz', controllerUser.getByTz);
+router.get('/:id', controllerUser.getById);
 
 // הוספה ורישום
 router.post('/', authenticateToken, isAdmin, controllerUser.addUser);
@@ -45,6 +45,5 @@ router.post('/logout', (req, res) => {
   res.json({ message: 'התנתקת בהצלחה' });
 });
 
-
-
 module.exports = router;
+

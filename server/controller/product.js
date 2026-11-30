@@ -285,45 +285,136 @@ async function getProductById(req, res) {
 }
 
 
-// ➕ הוספת מוצר חדש (כולל העלאת תמונה)
+// // ➕ הוספת מוצר חדש (כולל העלאת תמונה)
+// async function addProduct(req, res) {
+//   try {
+//     const data = await fs.readFile("products.json", "utf-8");
+//     const products = JSON.parse(data);
+
+//     const newProduct = req.body;
+//     const maxId = products.length ? Math.max(...products.map(p => p.id)) : 0;
+//     newProduct.id = maxId + 1;
+
+//     if (req.file) {
+//       newProduct.imgUrl = `/images/${req.file.filename}`;
+//     }
+
+//     products.push(newProduct);
+//     await fs.writeFile("products.json", JSON.stringify(products, null, 2));
+//     res.status(201).json(newProduct);
+//   } catch (err) {
+//     console.error(err);
+//     res.status(500).json({ message: "שגיאה בהוספת מוצר" });
+//   }
+// }
 async function addProduct(req, res) {
   try {
     const data = await fs.readFile("products.json", "utf-8");
     const products = JSON.parse(data);
 
     const newProduct = req.body;
-    const maxId = products.length ? Math.max(...products.map(p => p.id)) : 0;
+
+    const allProducts = Object.values(products).flat();
+
+    const maxId = allProducts.length
+      ? Math.max(...allProducts.map(p => p.id))
+      : 0;
+
     newProduct.id = maxId + 1;
 
     if (req.file) {
       newProduct.imgUrl = `/images/${req.file.filename}`;
     }
 
-    products.push(newProduct);
-    await fs.writeFile("products.json", JSON.stringify(products, null, 2));
+    if (!products[newProduct.category]) {
+      products[newProduct.category] = [];
+    }
+
+    products[newProduct.category].push(newProduct);
+
+    await fs.writeFile(
+      "products.json",
+      JSON.stringify(products, null, 2)
+    );
+
     res.status(201).json(newProduct);
+
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "שגיאה בהוספת מוצר" });
+    res.status(500).json({
+      message: "שגיאה בהוספת מוצר"
+    });
   }
 }
 
 // 📝 עדכון מוצר קיים (PUT)
+// async function updateProduct(req, res) {
+//   const id = req.params.id;
+//   const updatedProduct = req.body;
+//   try {
+//     const data = await fs.readFile("products.json", "utf-8");
+//     const products = JSON.parse(data);
+//     const index = products.findIndex(p => p.id == id);
+//     if (index === -1) {
+//       return res.status(404).json({ message: `מוצר עם ID ${id} לא נמצא` });
+//     }
+//     products[index] = { ...products[index], ...updatedProduct, id: parseInt(id) };
+//     await fs.writeFile("products.json", JSON.stringify(products, null, 2));
+//     res.status(200).json(products[index]);
+//   } catch (err) {
+//     res.status(500).json({ message: "שגיאה בעדכון מוצר" });
+//   }
+// }
 async function updateProduct(req, res) {
-  const id = req.params.id;
+  const id = Number(req.params.id);
   const updatedProduct = req.body;
+
   try {
-    const data = await fs.readFile("products.json", "utf-8");
+    const data = await fs.readFile(
+      "products.json",
+      "utf-8"
+    );
+
     const products = JSON.parse(data);
-    const index = products.findIndex(p => p.id == id);
-    if (index === -1) {
-      return res.status(404).json({ message: `מוצר עם ID ${id} לא נמצא` });
+
+    let updated = null;
+
+    for (const category in products) {
+      const index = products[category].findIndex(
+        p => p.id === id
+      );
+
+      if (index !== -1) {
+        products[category][index] = {
+          ...products[category][index],
+          ...updatedProduct,
+          id
+        };
+
+        updated = products[category][index];
+        break;
+      }
     }
-    products[index] = { ...products[index], ...updatedProduct, id: parseInt(id) };
-    await fs.writeFile("products.json", JSON.stringify(products, null, 2));
-    res.status(200).json(products[index]);
+
+    if (!updated) {
+      return res.status(404).json({
+        message: `מוצר עם ID ${id} לא נמצא`
+      });
+    }
+
+    await fs.writeFile(
+      "products.json",
+      JSON.stringify(products, null, 2)
+    );
+
+    res.status(200).json(updated);
+
   } catch (err) {
-    res.status(500).json({ message: "שגיאה בעדכון מוצר" });
+    console.error(err);
+
+    res.status(500).json({
+      message: "שגיאה בעדכון מוצר"
+    });
   }
 }
 
@@ -363,19 +454,44 @@ async function patchProduct(req, res) {
 
 // ❌ מחיקת מוצר
 async function deleteProduct(req, res) {
-  const id = req.params.id;
+  const id = Number(req.params.id);
+console.log("DELETE ID:", id);
   try {
     const data = await fs.readFile("products.json", "utf-8");
     const products = JSON.parse(data);
-    const index = products.findIndex(p => p.id == id);
-    if (index === -1) {
-      return res.status(404).json({ message: `מוצר עם ID ${id} לא נמצא` });
+
+    let deletedProduct = null;
+
+    for (const category in products) {
+      const index = products[category].findIndex(
+        p => p.id === id
+      );
+console.log("INDEX:", index);
+      if (index !== -1) {
+        deletedProduct = products[category].splice(index, 1)[0];
+        break;
+      }
     }
-    const deleted = products.splice(index, 1)[0];
-    await fs.writeFile("products.json", JSON.stringify(products, null, 2));
-    res.status(200).json(deleted);
+console.log("DELETED PRODUCT:", deletedProduct);
+    if (!deletedProduct) {
+      return res.status(404).json({
+        message: `מוצר עם ID ${id} לא נמצא`
+      });
+    }
+
+    await fs.writeFile(
+      "products.json",
+      JSON.stringify(products, null, 2)
+    );
+
+    res.status(200).json(deletedProduct);
+
   } catch (err) {
-    res.status(500).json({ message: "שגיאה במחיקת מוצר" });
+    console.error(err);
+
+    res.status(500).json({
+      message: "שגיאה במחיקת מוצר"
+    });
   }
 }
 
@@ -393,13 +509,30 @@ async function getProductsBySubcategory(req, res) {
 }
 
 // ❄️ סינון מוצרים מצוננים
+// async function filterByCooling(req, res) {
+//   try {
+//     const data = await fs.readFile("products.json", "utf-8");
+//     const products = JSON.parse(data);
+//     const filtered = products.filter(p => p.isCooling === true || p.isCooling === 'true');
+//     res.status(200).json(filtered);
+//   } catch (err) {
+//     res.status(500).json({ message: "שגיאה בסינון מוצרים מצוננים" });
+//   }
+// }
 async function filterByCooling(req, res) {
   try {
     const data = await fs.readFile("products.json", "utf-8");
     const products = JSON.parse(data);
-    const filtered = products.filter(p => p.isCooling === true || p.isCooling === 'true');
+
+    const allProducts = Object.values(products).flat();
+
+    const filtered = allProducts.filter(
+      p => p.isCooling === true || p.isCooling === 'true'
+    );
+
     res.status(200).json(filtered);
   } catch (err) {
+    console.error(err);
     res.status(500).json({ message: "שגיאה בסינון מוצרים מצוננים" });
   }
 }
@@ -418,15 +551,38 @@ async function filterByCompany(req, res) {
 }
 
 // 💰 סינון לפי טווח מחיר
+// async function filterByPriceRange(req, res) {
+//   const { min, max } = req.query;
+//   try {
+//     const data = await fs.readFile("products.json", "utf-8");
+//     const products = JSON.parse(data);
+//     const filtered = products.filter(p => p.price >= Number(min) && p.price <= Number(max));
+//     res.status(200).json(filtered);
+//   } catch (err) {
+//     res.status(500).json({ message: "שגיאה בסינון לפי טווח מחיר" });
+//   }
+// }
 async function filterByPriceRange(req, res) {
-  const { min, max } = req.query;
   try {
+    const { min = 0, max = 999999 } = req.query;
+
     const data = await fs.readFile("products.json", "utf-8");
     const products = JSON.parse(data);
-    const filtered = products.filter(p => p.price >= Number(min) && p.price <= Number(max));
+
+    const allProducts = Object.values(products).flat();
+
+    const filtered = allProducts.filter(
+      product =>
+        product.price >= Number(min) &&
+        product.price <= Number(max)
+    );
+
     res.status(200).json(filtered);
   } catch (err) {
-    res.status(500).json({ message: "שגיאה בסינון לפי טווח מחיר" });
+    console.error(err);
+    res.status(500).json({
+      message: "Error filtering products by price range"
+    });
   }
 }
 

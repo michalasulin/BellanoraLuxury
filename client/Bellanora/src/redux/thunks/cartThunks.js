@@ -26,8 +26,11 @@ export const addToCartThunk = (productId, quantity,url, Name , price) => async (
       dispatch(setCartAction(data.cart.items)); 
     }
   } catch (error) {
-    console.error("שגיאה בהוספת מוצר לסל:", error);
-  }
+  console.log("=== ADD TO CART ERROR ===");
+  console.log(error.response?.data);
+  console.log(error.response?.status);
+  console.error(error);
+}
 };
 
 // פעולה למחיקת פריט מהסל

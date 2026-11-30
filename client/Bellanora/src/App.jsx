@@ -31,9 +31,10 @@ import SpecialEventsDetailsPage from "./pages/SpecialEventsDetailsPage.jsx";
 import CartPage from "./pages/CartPage";
 import LoginPage from "./pages/LoginPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import AddProductPage from "./pages/AddProductPage";
 // import CheckoutPage from "./pages/CheckoutPage";
 // import { CartProvider } from './context/CartContext';
-
+import EditProductPage from './pages/EditProductPage';
 function App() {
   const dispatch = useDispatch();
 
@@ -68,7 +69,11 @@ function App() {
         <Route path="/tray/:id" element={<SweetHospitalityTrayesDetailsPage />} />
         <Route path="/dess/:id" element={<DessertDetailsPage />} />
         <Route path="/event/:id" element={<SpecialEventsDetailsPage />} />
-
+        <Route path="/admin/add-product"element={<AddProductPage />}/>
+        <Route
+  path="/admin/edit-product/:id"
+  element={<EditProductPage />}
+/>
         <Route path="/cart" element={<CartPage />} />
         {/* <Route path="/checkout" element={<CheckoutPage />} /> */}
         <Route path="*" element={<NotFoundPage />} />

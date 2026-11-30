@@ -57,13 +57,25 @@ const { authenticateToken } = require('../middlewares/auth');
 const forbidRole = require('../middlewares/forbidRole');
 const forbidRoleField = require('../middlewares/forbidRoleField');
 
-// קבלת כל המוצרים
+// PUBLIC ROUTES
+
 router.get('/', productController.getAllProducts);
 
-// מוצר לפי מזהה
-router.get('/:id', productController.getProductById);
+router.get('/cooling', productController.filterByCooling);
 
-// הוספת מוצר חדש - רק למנהל, בלי שליחת role בטעות
+router.get('/company/:company', productController.filterByCompany);
+
+router.get('/subcategory/:subcategory', productController.getProductsBySubcategory);
+
+router.get('/price-range', productController.filterByPriceRange);
+
+router.get('/:id', productController.getProductById);
+//router.get('/id/:id', productController.getProductById);
+
+
+
+// ADMIN ROUTES
+
 router.post(
   '/',
   authenticateToken,
@@ -73,7 +85,6 @@ router.post(
   productController.addProduct
 );
 
-// עדכון מלא
 router.put(
   '/:id',
   authenticateToken,
@@ -81,7 +92,6 @@ router.put(
   productController.updateProduct
 );
 
-// עדכון חלקי
 router.patch(
   '/:id',
   authenticateToken,
@@ -89,12 +99,12 @@ router.patch(
   productController.patchProduct
 );
 
-// מחיקה
 router.delete(
   '/:id',
   authenticateToken,
   forbidRole(['admin']),
   productController.deleteProduct
 );
+
 
 module.exports = router;

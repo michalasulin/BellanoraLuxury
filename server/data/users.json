@@ -118,8 +118,8 @@
     "tz": "325749109",
     "email": "michal213@gmail.com",
     "telephone": "0583294073",
-    "password": "$2b$10$4GUYcep8Y9dXmvi1HUZji.DYK5Lz3qFJUUA66tDmSbXYM/0c8CXz.",
-    "role": "user",
+    "password": "$2b$10$Aetg4JNOLnykFKhcrR5XVeIYJlocv0erm1.LwrFAjEeWfVvvLnI1W",
+    "role": "admin",
     "isTemporary": false
   },
   {
@@ -129,6 +129,16 @@
     "email": "tovaleas@gmail.com",
     "telephone": "0527112123",
     "password": "$2b$10$I3.uwHdHbrhtbohOUiq/DuiWheq7Oa4eKgu0AGZXS0BmsGHfN1DmW",
+    "role": "user",
+    "isTemporary": false
+  },
+  {
+    "id": 16,
+    "username": "my life",
+    "tz": "222478026",
+    "email": "michal.cohen@metropolinet.co.il",
+    "telephone": "0527112124",
+    "password": "$2b$10$5eMBSCfRaX4AmJLobuRMAudcbs9gb8xYdnc3pF.Uc39gRBZTeYeO.",
     "role": "user",
     "isTemporary": false
   }

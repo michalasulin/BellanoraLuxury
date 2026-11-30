@@ -229,6 +229,7 @@ function SpecialEventsDetailsPage() {
         onChange={handleQuantityChange}
         disabled={event.quantity === 0}
       />
+      {/* <p>quantity state: {quantity}</p> */}
       <button onClick={handleAddToCart} disabled={event.quantity === 0}>
         הוסף לסל
       </button>

@@ -6,6 +6,10 @@ function Header() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
+console.log(user);
+console.log(user?.role);
+console.log(JSON.stringify(user, null, 2));
+
   const handleLogout = () => {
     if (!user) {
       alert("לא ניתן להתנתק כשאינך מחובר");
@@ -23,27 +27,10 @@ function Header() {
     navigate('/change-password');
   };
 
-  const handleAdminPanel = () => {
-    if (!user || user.role !== 'admin') {
-      alert("אין לך הרשאות מנהל");
-      return;
-    }
-    navigate('/admin');
-  };
+ 
 
   const buttonStyle = {
-   // backgroundColor: '#e2be2dff',
-   // color: 'white',
-  //  border: 'none',
-   // borderRadius: '8px',
-   // padding: '15px 30px',
-   // fontSize: '1.2rem',
-   // fontWeight: 'bold',
-  //  cursor: 'pointer',
-   // transition: 'background-color 0.3s, transform 0.3s',
-   // boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
-
-
+  
       padding: "12px 32px",
   marginBottom: "20px",
   borderRadius: "12px",
@@ -65,7 +52,7 @@ function Header() {
     backgroundColor: '#e9cb3818',
     transform: 'scale(8.05)',
   };
-
+console.log("USER:", user);
   return (
     <header style={{
       padding: '1rem',
@@ -108,16 +95,7 @@ function Header() {
         >
           📤
         </button>
-        {user?.role === 'admin' && (
-          <button 
-            style={buttonStyle} 
-            onMouseOver={(e) => e.currentTarget.style.backgroundColor = buttonHoverStyle.backgroundColor}
-            onMouseOut={(e) => e.currentTarget.style.backgroundColor = buttonStyle.backgroundColor}
-            onClick={handleAdminPanel}
-          >
-            כניסת מנהל
-          </button>
-        )}
+        
       </nav>
     </header>
   );

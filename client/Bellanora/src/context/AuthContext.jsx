@@ -129,11 +129,16 @@ export const AuthProvider = ({ children }) => {
       return;
     }
 
+    // getUserFromToken()
+    //   .then((data) => {
+    //     setUser(data);
+    //     setIsLoading(false);
+    //   })
     getUserFromToken()
-      .then((data) => {
-        setUser(data);
-        setIsLoading(false);
-      })
+  .then((data) => {
+    setUser(data.user);
+    setIsLoading(false);
+  })
       .catch((err) => {
         console.error('❌ getMe נכשל:', err);
         setIsLoading(false);
